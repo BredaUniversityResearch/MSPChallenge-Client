@@ -8,7 +8,6 @@ namespace MSP2050.Scripts
 	public class SimulationLogicCEL : ASimulationLogic
 	{
 		private CountryKPICollectionEnergy m_energyKPIs = new CountryKPICollectionEnergy();
-		private SimulationSettingsCEL m_settings;
 
 		public override void HandleGeneralUpdate(ASimulationData a_data)
 		{
@@ -19,7 +18,6 @@ namespace MSP2050.Scripts
 		public override void Initialise(ASimulationData a_settings)
 		{
 			CreateEnergyKPIs();
-			m_settings = (SimulationSettingsCEL)a_settings;
 
 			if (Main.Instance.GameLoaded)
 				ApplySettings();
@@ -29,18 +27,19 @@ namespace MSP2050.Scripts
 
 		void ApplySettings()
 		{
-			Sprite greenSprite = m_settings.green_centerpoint_sprite == null ? null : Resources.Load<Sprite>(AbstractLayer.POINT_SPRITE_ROOT_FOLDER + m_settings.green_centerpoint_sprite);
-			Sprite greySprite = m_settings.grey_centerpoint_sprite == null ? null : Resources.Load<Sprite>(AbstractLayer.POINT_SPRITE_ROOT_FOLDER + m_settings.grey_centerpoint_sprite);
-			Color greenColor = Util.HexToColor(m_settings.green_centerpoint_color);
-			Color greyColor = Util.HexToColor(m_settings.grey_centerpoint_color);
+			CELSettingsAsset settings = Resources.Load<CELSettingsAsset>("CELSettingsAsset");
+			if(settings == null)
+			{
+				Debug.LogError("No settings found for CEL. CELSettingsAsset is missing from Assets/Resources. Default settings will be used.");
+				return;
+			}
 
 			foreach (PointLayer layer in PolicyLogicEnergy.Instance.GetCenterPointLayers())
 			{
-				layer.m_entityTypes[0].DrawSettings.PointColor = layer.m_greenEnergy ? greenColor : greyColor;
-				layer.m_entityTypes[0].DrawSettings.PointSprite = layer.m_greenEnergy ? greenSprite : greySprite;
-				layer.m_entityTypes[0].DrawSettings.PointSize = (layer.m_greenEnergy ? m_settings.green_centerpoint_size : m_settings.grey_centerpoint_size) * 0.5f;
+				layer.m_entityTypes[0].DrawSettings.PointColor = layer.m_greenEnergy ? settings.green_centerpoint_color : settings.grey_centerpoint_color;
+				layer.m_entityTypes[0].DrawSettings.PointSprite = layer.m_greenEnergy ? settings.green_centerpoint_sprite : settings.grey_centerpoint_sprite;
+				layer.m_entityTypes[0].DrawSettings.PointSize = (layer.m_greenEnergy ? settings.green_centerpoint_size : settings.grey_centerpoint_size) * 0.5f;
 			}
-			m_settings = null;
 		}
 
 		public override void Destroy()
