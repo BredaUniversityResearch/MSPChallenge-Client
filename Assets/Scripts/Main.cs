@@ -73,7 +73,7 @@ namespace MSP2050.Scripts
 
 			fsm = new FSM();
 			fsmActive = true;
-			Application.wantsToQuit += OnApplicationQuit;
+			Application.wantsToQuit += ApplicationQuit;
 
 			currentExpertiseIndex = PlayerPrefs.GetInt(LoginContentTabLogin.LOGIN_EXPERTISE_INDEX_STR, -1);
 
@@ -106,10 +106,10 @@ namespace MSP2050.Scripts
 
 		void OnDestroy()
 		{
-			Application.wantsToQuit -= OnApplicationQuit;
+			Application.wantsToQuit -= ApplicationQuit;
 		}
 
-		bool OnApplicationQuit()
+		bool ApplicationQuit()
 		{
 			if (interceptQuit)
 			{
